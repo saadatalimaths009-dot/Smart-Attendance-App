@@ -3,348 +3,573 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101827">
 <title>Smart Attendance</title>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#101827;
- color:#f1f5f9;
-}
-header{
- background:#172438;
- padding:20px;
- text-align:center;
- border-bottom:1px solid #334155;
-}
-header h1{margin:0;color:#38bdf8}
+body{margin:0;background:#101827;color:#f1f5f9;font-family:Arial,sans-serif}
+header{background:#172438;padding:18px;text-align:center}
+header h1{color:#38bdf8;margin:0}
 header p{color:#94a3b8;margin-bottom:0}
-.container{max-width:1100px;margin:auto;padding:16px}
-nav{
- display:flex;gap:8px;flex-wrap:wrap;
- margin:15px 0;
-}
-button{
- border:0;border-radius:8px;
- padding:11px 14px;
- background:#26364e;color:white;
- cursor:pointer;font-weight:bold;
-}
-button.active,button.primary{
- background:#0284c7;
-}
-button.present{background:#15803d}
-button.absent{background:#dc2626}
-button.leave{background:#b45309}
-button.delete{background:#991b1b}
-button:disabled{opacity:.5;cursor:not-allowed}
-.card{
- background:#1b2a40;
- padding:17px;
- border-radius:12px;
- margin-bottom:15px;
- border:1px solid #334155;
-}
-.stats{
- display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:12px;
-}
-.stat{
- background:#26364e;
- padding:15px;
- border-radius:10px;
-}
+.container{max-width:1050px;margin:auto;padding:15px}
+.card{background:#1b2a40;border:1px solid #334155;border-radius:12px;padding:17px;margin-bottom:15px}
+input,select{width:100%;padding:12px;margin:7px 0 13px;background:#101827;color:white;border:1px solid #475569;border-radius:7px}
+label{font-size:13px;color:#cbd5e1}
+button{background:#26364e;color:white;border:0;border-radius:8px;padding:11px 14px;margin:3px;cursor:pointer;font-weight:bold}
+.primary,.active{background:#0284c7}
+.present{background:#15803d}
+.absent{background:#dc2626}
+.leave{background:#b45309}
+.danger{background:#991b1b}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#26364e;padding:14px;border-radius:10px}
 .stat h2{color:#38bdf8;margin:8px 0}
-input,select{
- width:100%;
- padding:12px;
- margin:7px 0 12px;
- background:#101827;
- border:1px solid #475569;
- color:white;
- border-radius:7px;
-}
-label{color:#cbd5e1;font-size:14px}
-.form-grid{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:12px;
-}
-.person{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- padding:13px;
- border-bottom:1px solid #334155;
- flex-wrap:wrap;
-}
-.person small{color:#94a3b8}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.actions button{padding:8px 10px;font-size:12px}
-.hidden{display:none}
-table{width:100%;border-collapse:collapse}
-th,td{
- text-align:left;
- padding:11px 8px;
- border-bottom:1px solid #334155;
- font-size:13px;
-}
-.table-wrap{overflow-x:auto}
+.hidden{display:none!important}
 .muted{color:#94a3b8}
-.status{font-weight:bold}
-footer{text-align:center;color:#64748b;padding:25px}
-@media(max-width:650px){
- .stats{grid-template-columns:repeat(2,1fr)}
- .form-grid{grid-template-columns:1fr}
- .container{padding:10px}
- th,td{padding:8px 5px}
-}
+.person{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 0;border-bottom:1px solid #334155;flex-wrap:wrap}
+.actions{display:flex;flex-wrap:wrap}
+.actions button{padding:8px 10px;font-size:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:10px;border-bottom:1px solid #334155;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#notice{padding:10px;border-radius:8px;margin:10px 0;background:#26364e}
+footer{text-align:center;color:#64748b;padding:20px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.container{padding:9px}}
 </style>
 </head>
 
 <body>
-
 <header>
 <h1>SMART ATTENDANCE</h1>
-<p>School & Staff Attendance Management System</p>
+<p>School & Staff Attendance Management</p>
 </header>
 
 <div class="container">
 
+<div id="authPanel" class="card">
+<h2>Administrator Login</h2>
+<p class="muted">Register your administrator account or sign in.</p>
+
+<label>Email address</label>
+<input id="email" type="email" placeholder="Enter email">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Minimum 8 characters">
+
+<button class="primary" onclick="register()">Create Account</button>
+<button onclick="login()">Login</button>
+<p id="authMessage" class="muted"></p>
+</div>
+
+<div id="appPanel" class="hidden">
+
+<div class="card">
+<div class="person">
+<div>
+<strong id="accountName">Administrator</strong>
+<p id="connection" class="muted">Checking connection...</p>
+</div>
+<div class="actions">
+<button class="primary" onclick="syncData()">Sync Now</button>
+<button class="danger" onclick="logout()">Logout</button>
+</div>
+</div>
+<div id="notice">Your records are stored on this device.</div>
+</div>
+
 <nav>
 <button class="active" onclick="showTab('dashboard',this)">Dashboard</button>
 <button onclick="showTab('people',this)">Students & Staff</button>
-<button onclick="showTab('attendance',this)">Daily Attendance</button>
+<button onclick="showTab('attendance',this)">Attendance</button>
 <button onclick="showTab('reports',this)">Monthly Reports</button>
 </nav>
 
-<!-- DASHBOARD -->
 <section id="dashboard">
-
 <div class="stats">
-<div class="stat">
-<span class="muted">Total Students</span>
-<h2 id="totalStudents">0</h2>
+<div class="stat">Students<h2 id="students">0</h2></div>
+<div class="stat">Staff<h2 id="staff">0</h2></div>
+<div class="stat">Present Today<h2 id="present">0</h2></div>
+<div class="stat">Absent Today<h2 id="absent">0</h2></div>
 </div>
-<div class="stat">
-<span class="muted">Total Staff</span>
-<h2 id="totalStaff">0</h2>
-</div>
-<div class="stat">
-<span class="muted">Present Today</span>
-<h2 id="presentToday">0</h2>
-</div>
-<div class="stat">
-<span class="muted">Absent Today</span>
-<h2 id="absentToday">0</h2>
-</div>
-</div>
-
-<div class="card" style="margin-top:15px">
-<h3>Welcome to Smart Attendance</h3>
-<p class="muted">
-Manage student and staff attendance, calculate percentages
-and generate monthly reports.
-</p>
-<p id="todayText"></p>
-<button class="primary" onclick="showTab('attendance')">
-Mark Today's Attendance
-</button>
-</div>
-
 <div class="card">
-<h3>Storage information</h3>
-<p id="storageInfo" class="muted">
-Offline storage is active.
-</p>
+<h3>Welcome to Smart Attendance</h3>
+<p class="muted">Manage student and staff records and monitor attendance.</p>
+<p id="today"></p>
+<button class="primary" onclick="showTab('attendance')">Mark Attendance</button>
 </div>
-
 </section>
 
-<!-- PEOPLE -->
 <section id="people" class="hidden">
-
 <div class="card">
 <h3>Add Student / Staff</h3>
-
-<div class="form-grid">
-<div>
-<label>Person Type</label>
-<select id="personType">
-<option value="Student">Student</option>
-<option value="Staff">Staff</option>
+<label>Person type</label>
+<select id="type">
+<option>Student</option><option>Staff</option>
 </select>
-</div>
-
-<div>
 <label>Name</label>
-<input id="personName" placeholder="Enter full name">
-</div>
-
-<div>
-<label>Roll Number / Employee ID</label>
-<input id="personCode" placeholder="Enter ID">
-</div>
-
-<div>
+<input id="name" placeholder="Full name">
+<label>Roll number / Employee ID</label>
+<input id="code" placeholder="Unique ID">
 <label>Class / Department</label>
-<input id="personClass" placeholder="e.g. Class 8 / Mathematics">
-</div>
-</div>
-
+<input id="group" placeholder="Class or department">
 <button class="primary" onclick="addPerson()">Add Record</button>
 </div>
 
 <div class="card">
-<h3>Registered Students & Staff</h3>
-
-<select id="peopleFilter" onchange="renderPeople()">
-<option value="All">All People</option>
-<option value="Student">Students</option>
-<option value="Staff">Staff</option>
+<h3>Registered People</h3>
+<select id="filter" onchange="renderPeople()">
+<option>All</option><option>Student</option><option>Staff</option>
 </select>
-
-<input id="peopleSearch" placeholder="Search by name or ID"
-oninput="renderPeople()">
-
+<input id="search" placeholder="Search name or ID" oninput="renderPeople()">
 <div id="peopleList"></div>
 </div>
-
 </section>
 
-<!-- ATTENDANCE -->
 <section id="attendance" class="hidden">
-
 <div class="card">
 <h3>Daily Attendance</h3>
-
-<label>Select Date</label>
-<input type="date" id="attendanceDate">
-
-<label>Select Category</label>
-<select id="attendanceType" onchange="renderAttendance()">
-<option value="Student">Students</option>
-<option value="Staff">Staff</option>
+<label>Date</label>
+<input type="date" id="attDate">
+<label>Category</label>
+<select id="attType" onchange="renderAttendance()">
+<option>Student</option><option>Staff</option>
 </select>
-
-<input id="attendanceSearch" placeholder="Search name or ID"
-oninput="renderAttendance()">
-
+<input id="attSearch" placeholder="Search person" oninput="renderAttendance()">
 <div id="attendanceList"></div>
 </div>
-
 </section>
 
-<!-- REPORTS -->
 <section id="reports" class="hidden">
-
 <div class="card">
-<h3>Monthly Attendance Reports</h3>
-
-<label>Select Month</label>
-<input type="month" id="reportMonth">
-
+<h3>Monthly Reports</h3>
+<label>Month</label>
+<input type="month" id="month">
 <label>Category</label>
 <select id="reportType" onchange="renderReports()">
-<option value="Student">Students</option>
-<option value="Staff">Staff</option>
+<option>Student</option><option>Staff</option>
 </select>
-
-<button class="primary" onclick="renderReports()">Generate Report</button>
+<button class="primary" onclick="renderReports()">Generate</button>
 <button onclick="exportCSV()">Export CSV</button>
-
 <div id="reportSummary"></div>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Name</th>
-<th>ID</th>
-<th>Present</th>
-<th>Absent</th>
-<th>Leave</th>
-<th>Percentage</th>
-</tr>
-</thead>
+<thead><tr>
+<th>Name</th><th>ID</th><th>Present</th><th>Absent</th><th>Leave</th><th>%</th>
+</tr></thead>
 <tbody id="reportBody"></tbody>
 </table>
 </div>
 </div>
-
 </section>
-
+</div>
 </div>
 
-<footer>
-Smart Attendance Management System
-<br>Offline Version 1.0
-</footer>
+<footer>Smart Attendance Management System</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 
 <script>
+"use strict";
 
-// DATA STORAGE
-
-const supabaseClient = window.supabase.createClient(
-    window.SUPABASE_URL,
-    window.SUPABASE_PUBLISHABLE_KEY
+// SUPABASE CONNECTION
+const db = window.supabase.createClient(
+ window.SUPABASE_URL,
+ window.SUPABASE_PUBLISHABLE_KEY
 );
 
-console.log("Supabase client initialized successfully");
-
-const STORAGE_KEY = "smartAttendanceData";
-
+// USER DATA
+let user = null;
 let data = {people:[],attendance:{}};
+let busy = false;
 
-function loadData(){
+function todayDate(){
+ const d = new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function localKey(){
+ return "smartAttendance_"+user.id;
+}
+
+function saveLocal(){
+ if(user){
+  localStorage.setItem(localKey(),JSON.stringify(data));
+ }
+}
+
+function loadLocal(){
  try{
-  const saved=localStorage.getItem(STORAGE_KEY);
-  if(saved){
-   const parsed=JSON.parse(saved);
-   if(parsed && Array.isArray(parsed.people)
-      && parsed.attendance && typeof parsed.attendance==="object"){
-    data=parsed;
-   }
+  data = JSON.parse(localStorage.getItem(localKey())) || {people:[],attendance:{}};
+  if(!Array.isArray(data.people)||!data.attendance) {
+   data={people:[],attendance:{}};
   }
- }catch(error){
-  console.error("Storage error:",error);
+ }catch(e){
+  data={people:[],attendance:{}};
  }
 }
 
-function saveData(){
+function uuid(){
+ return crypto.randomUUID();
+}
+
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function message(text){
+ document.getElementById("notice").textContent=text;
+}
+
+function setConnection(){
+ document.getElementById("connection").textContent =
+ navigator.onLine ? "Internet available" : "Offline mode";
+}
+
+function showApp(){
+ document.getElementById("authPanel").classList.add("hidden");
+ document.getElementById("appPanel").classList.remove("hidden");
+ document.getElementById("accountName").textContent=user.email;
+}
+
+function showLogin(){
+ document.getElementById("appPanel").classList.add("hidden");
+ document.getElementById("authPanel").classList.remove("hidden");
+}
+
+// AUTHENTICATION
+async function register(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const out=document.getElementById("authMessage");
+
+ if(!email||password.length<8){
+  out.textContent="Enter a valid email and password of at least 8 characters.";
+  return;
+ }
+
+ out.textContent="Creating account...";
+ const {data:result,error}=await db.auth.signUp({email,password});
+
+ if(error){out.textContent=error.message;return;}
+
+ if(result.session){
+  user=result.user;
+  await startApp();
+ }else{
+  out.textContent="Registration successful. Check your email, confirm your account, then return and log in.";
+ }
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const out=document.getElementById("authMessage");
+
+ out.textContent="Signing in...";
+ const {data:result,error}=await db.auth.signInWithPassword({email,password});
+
+ if(error){out.textContent=error.message;return;}
+
+ user=result.user;
+ await startApp();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ user=null;
+ data={people:[],attendance:{}};
+ showLogin();
+}
+
+async function startApp(){
+ loadLocal();
+ showApp();
+ renderAll();
+ setConnection();
+ message("Local records loaded. Checking online synchronization...");
+ if(navigator.onLine) await syncData();
+}
+
+// ADD PERSON
+async function addPerson(){
+ const type=document.getElementById("type").value;
+ const name=document.getElementById("name").value.trim();
+ const code=document.getElementById("code").value.trim();
+ const group=document.getElementById("group").value.trim();
+
+ if(!name||!code)return alert("Enter name and ID.");
+
+ if(data.people.some(p=>p.type===type&&p.code.toLowerCase()===code.toLowerCase())){
+  return alert("This ID already exists.");
+ }
+
+ const p={
+  id:uuid(),type,name,code,group
+ };
+
+ data.people.push(p);
+ saveLocal();
+ renderAll();
+
+ document.getElementById("name").value="";
+ document.getElementById("code").value="";
+ document.getElementById("group").value="";
+
+ if(navigator.onLine) await syncData();
+ message("Person saved on this device.");
+}
+
+// DELETE PERSON
+async function deletePerson(id){
+ if(!navigator.onLine){
+  alert("Connect to the internet before deleting a synced record.");
+  return;
+ }
+ if(!confirm("Delete this person and all their attendance?"))return;
+
+ const {error}=await db.from("people").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+
+ data.people=data.people.filter(p=>p.id!==id);
+ Object.keys(data.attendance).forEach(k=>{
+  if(k.endsWith("|"+id))delete data.attendance[k];
+ });
+ saveLocal();
+ renderAll();
+}
+
+// PEOPLE LIST
+function renderPeople(){
+ const filter=document.getElementById("filter").value;
+ const search=document.getElementById("search").value.toLowerCase();
+
+ const rows=data.people.filter(p=>
+  (filter==="All"||p.type===filter)&&
+  (p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search))
+ );
+
+ document.getElementById("peopleList").innerHTML=rows.map(p=>`
+ <div class="person">
+ <div><strong>${escapeHTML(p.name)}</strong><br>
+ <small class="muted">${escapeHTML(p.type)} | ${escapeHTML(p.code)} | ${escapeHTML(p.group)}</small></div>
+ <button class="danger" onclick="deletePerson('${p.id}')">Delete</button>
+ </div>`).join("")||"<p class='muted'>No records found.</p>";
+}
+
+// MARK ATTENDANCE
+async function markAttendance(id,status){
+ const date=document.getElementById("attDate").value;
+ const type=document.getElementById("attType").value;
+ if(!date)return alert("Select a date.");
+
+ data.attendance[date+"|"+id]={
+  status,
+  updated_at:new Date().toISOString()
+ };
+
+ saveLocal();
+ renderAttendance();
+ renderDashboard();
+ message("Attendance saved on this device.");
+
+ if(navigator.onLine) await syncData();
+}
+
+function renderAttendance(){
+ const date=document.getElementById("attDate").value;
+ const type=document.getElementById("attType").value;
+ const search=document.getElementById("attSearch").value.toLowerCase();
+
+ const rows=data.people.filter(p=>
+  p.type===type&&(p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search))
+ );
+
+ document.getElementById("attendanceList").innerHTML=rows.map(p=>{
+  const rec=data.attendance[date+"|"+p.id];
+  const status=rec?.status||"Not Marked";
+  return `<div class="person">
+   <div><strong>${escapeHTML(p.name)}</strong><br>
+   <small class="muted">${escapeHTML(p.code)} | ${escapeHTML(status)}</small></div>
+   <div class="actions">
+   <button class="present" onclick="markAttendance('${p.id}','Present')">P</button>
+   <button class="absent" onclick="markAttendance('${p.id}','Absent')">A</button>
+   <button class="leave" onclick="markAttendance('${p.id}','Leave')">L</button>
+   </div>
+  </div>`;
+ }).join("")||"<p class='muted'>No people registered.</p>";
+}
+
+// DASHBOARD
+function renderDashboard(){
+ const students=data.people.filter(p=>p.type==="Student");
+ const staff=data.people.filter(p=>p.type==="Staff");
+ let present=0,absent=0;
+
+ data.people.forEach(p=>{
+  const s=data.attendance[todayDate()+"|"+p.id]?.status;
+  if(s==="Present")present++;
+  if(s==="Absent")absent++;
+ });
+
+ document.getElementById("students").textContent=students.length;
+ document.getElementById("staff").textContent=staff.length;
+ document.getElementById("present").textContent=present;
+ document.getElementById("absent").textContent=absent;
+ document.getElementById("today").textContent="Date: "+todayDate();
+}
+
+// REPORTS
+function reportRows(){
+ const month=document.getElementById("month").value;
+ const type=document.getElementById("reportType").value;
+
+ return data.people.filter(p=>p.type===type).map(p=>{
+  let present=0,absent=0,leave=0;
+
+  Object.entries(data.attendance).forEach(([key,rec])=>{
+   const [date,id]=key.split("|");
+   if(date.startsWith(month)&&id===p.id){
+    if(rec.status==="Present")present++;
+    if(rec.status==="Absent")absent++;
+    if(rec.status==="Leave")leave++;
+   }
+  });
+
+  const total=present+absent;
+  return {name:p.name,code:p.code,present,absent,leave,
+   percentage:total?(present/total*100).toFixed(1):"0.0"};
+ });
+}
+
+function renderReports(){
+ const month=document.getElementById("month").value;
+ if(!month)return;
+
+ const rows=reportRows();
+ const p=rows.reduce((a,r)=>a+r.present,0);
+ const a=rows.reduce((a,r)=>a+r.absent,0);
+ const l=rows.reduce((a,r)=>a+r.leave,0);
+
+ document.getElementById("reportSummary").textContent=
+ "Month: "+month+" | Present: "+p+" | Absent: "+a+" | Leave: "+l;
+
+ document.getElementById("reportBody").innerHTML=rows.map(r=>`
+ <tr><td>${escapeHTML(r.name)}</td><td>${escapeHTML(r.code)}</td>
+ <td>${r.present}</td><td>${r.absent}</td><td>${r.leave}</td>
+ <td>${r.percentage}%</td></tr>`).join("");
+}
+
+function exportCSV(){
+ const month=document.getElementById("month").value;
+ if(!month)return alert("Select a month.");
+
+ const rows=reportRows();
+ const csv=[["Name","ID","Present","Absent","Leave","Percentage"],
+ ...rows.map(r=>[r.name,r.code,r.present,r.absent,r.leave,r.percentage+"%"])]
+ .map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","))
+ .join("\r\n");
+
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="Attendance_"+month+".csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+// ONLINE SYNCHRONIZATION
+async function syncData(){
+ if(!user||!navigator.onLine||busy)return;
+ busy=true;
+ message("Synchronizing records...");
+
  try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-  document.getElementById("storageInfo").textContent=
-  "Your records are saved on this device.";
+  // Upload people
+  const peoplePayload=data.people.map(p=>({
+   id:p.id,owner_id:user.id,person_type:p.type,
+   name:p.name,code:p.code,group_name:p.group
+  }));
+
+  if(peoplePayload.length){
+   const {error}=await db.from("people").upsert(peoplePayload,{onConflict:"id"});
+   if(error)throw error;
+  }
+
+  // Upload attendance
+  const attendancePayload=Object.entries(data.attendance).map(([key,rec])=>{
+   const [date,id]=key.split("|");
+   return {
+    id:rec.id||uuid(),
+    owner_id:user.id,
+    person_id:id,
+    attendance_date:date,
+    status:rec.status,
+    updated_at:rec.updated_at||new Date().toISOString()
+   };
+  });
+
+  if(attendancePayload.length){
+   const {error}=await db.from("attendance").upsert(
+    attendancePayload,{onConflict:"person_id,attendance_date"}
+   );
+   if(error)throw error;
+  }
+
+  // Download people
+  const {data:remotePeople,error:peopleError}=await db.from("people")
+   .select("*").eq("owner_id",user.id);
+
+  if(peopleError)throw peopleError;
+
+  // Download attendance
+  const {data:remoteAttendance,error:attendanceError}=await db.from("attendance")
+   .select("*").eq("owner_id",user.id);
+
+  if(attendanceError)throw attendanceError;
+
+  // Merge remote records into local data
+  const peopleMap=new Map(data.people.map(p=>[p.id,p]));
+
+  remotePeople.forEach(p=>{
+   peopleMap.set(p.id,{
+    id:p.id,type:p.person_type,name:p.name,
+    code:p.code,group:p.group_name
+   });
+  });
+
+  data.people=Array.from(peopleMap.values());
+
+  remoteAttendance.forEach(r=>{
+   const key=r.attendance_date+"|"+r.person_id;
+   const current=data.attendance[key];
+   if(!current||new Date(r.updated_at||r.created_at)>=new Date(current.updated_at||0)){
+    data.attendance[key]={
+     id:r.id,status:r.status,updated_at:r.updated_at||r.created_at
+    };
+   }
+  });
+
+  saveLocal();
+  renderAll();
+  message("Synchronization successful. Records are saved online and on this device.");
+
  }catch(error){
-  alert("Storage is full or unavailable. Export your records.");
+  console.error(error);
+  message("Sync failed: "+error.message+". Your local records are retained.");
+ }finally{
+  busy=false;
  }
-}
-
-// DATE
-
-function localDate(){
- const d=new Date();
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")
- +"-"+String(d.getDate()).padStart(2,"0");
-}
-
-function attendanceKey(date,type,id){
- return date+"|"+type+"|"+id;
 }
 
 // NAVIGATION
-
 function showTab(tab,button){
- document.querySelectorAll("main section");
  ["dashboard","people","attendance","reports"].forEach(id=>{
   document.getElementById(id).classList.toggle("hidden",id!==tab);
  });
@@ -357,250 +582,31 @@ function showTab(tab,button){
  if(tab==="reports")renderReports();
 }
 
-// ADD PERSON
-
-function addPerson(){
- const type=document.getElementById("personType").value;
- const name=document.getElementById("personName").value.trim();
- const code=document.getElementById("personCode").value.trim();
- const group=document.getElementById("personClass").value.trim();
-
- if(!name||!code){
-  alert("Please enter name and ID.");
-  return;
- }
-
- if(data.people.some(p=>p.type===type&&p.code.toLowerCase()===code.toLowerCase())){
-  alert("This ID already exists in this category.");
-  return;
- }
-
- data.people.push({
-  id:Date.now().toString()+Math.random().toString(36).slice(2,7),
-  type,name,code,group
- });
-
- saveData();
-
- document.getElementById("personName").value="";
- document.getElementById("personCode").value="";
- document.getElementById("personClass").value="";
-
- renderPeople();
+function renderAll(){
  renderDashboard();
- alert("Record added successfully.");
-}
-
-// DELETE PERSON
-
-function deletePerson(id){
- if(!confirm("Delete this person and their attendance records?"))return;
-
- data.people=data.people.filter(p=>p.id!==id);
-
- Object.keys(data.attendance).forEach(key=>{
-  if(key.endsWith("|"+id))delete data.attendance[key];
- });
-
- saveData();
  renderPeople();
- renderDashboard();
-}
-
-// PEOPLE LIST
-
-function renderPeople(){
- const filter=document.getElementById("peopleFilter").value;
- const search=document.getElementById("peopleSearch").value.toLowerCase();
-
- const list=data.people.filter(p=>
-  (filter==="All"||p.type===filter)&&
-  (p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search))
- );
-
- document.getElementById("peopleList").innerHTML=list.length?
- list.map(p=>`
- <div class="person">
-  <div>
-   <strong>${escapeHTML(p.name)}</strong><br>
-   <small>${escapeHTML(p.type)} | ${escapeHTML(p.code)} | ${escapeHTML(p.group||"")}</small>
-  </div>
-  <div class="actions">
-   <button class="delete" onclick="deletePerson('${p.id}')">Delete</button>
-  </div>
- </div>`).join("")
- :'<p class="muted">No records found.</p>';
-}
-
-// ATTENDANCE
-
-function markAttendance(id,status){
- const date=document.getElementById("attendanceDate").value;
- const type=document.getElementById("attendanceType").value;
-
- if(!date)return alert("Select a date.");
-
- const key=attendanceKey(date,type,id);
- data.attendance[key]=status;
-
- saveData();
  renderAttendance();
- renderDashboard();
-}
-
-function renderAttendance(){
- const date=document.getElementById("attendanceDate").value;
- const type=document.getElementById("attendanceType").value;
- const search=document.getElementById("attendanceSearch").value.toLowerCase();
-
- const people=data.people.filter(p=>
-  p.type===type&&
-  (p.name.toLowerCase().includes(search)||p.code.toLowerCase().includes(search))
- );
-
- document.getElementById("attendanceList").innerHTML=people.length?
- people.map(p=>{
-  const status=data.attendance[attendanceKey(date,type,p.id)]||"Not Marked";
-  return `
-  <div class="person">
-   <div>
-    <strong>${escapeHTML(p.name)}</strong><br>
-    <small>${escapeHTML(p.code)} | ${escapeHTML(p.group||"")}</small><br>
-    <small class="status">Status: ${status}</small>
-   </div>
-   <div class="actions">
-    <button class="present" onclick="markAttendance('${p.id}','Present')">P</button>
-    <button class="absent" onclick="markAttendance('${p.id}','Absent')">A</button>
-    <button class="leave" onclick="markAttendance('${p.id}','Leave')">L</button>
-   </div>
-  </div>`;
- }).join("")
- :'<p class="muted">No people registered in this category.</p>';
-}
-
-// DASHBOARD
-
-function renderDashboard(){
- const students=data.people.filter(p=>p.type==="Student");
- const staff=data.people.filter(p=>p.type==="Staff");
-
- let present=0,absent=0;
- const today=localDate();
-
- [...students,...staff].forEach(p=>{
-  const s=data.attendance[attendanceKey(today,p.type,p.id)];
-  if(s==="Present")present++;
-  if(s==="Absent")absent++;
- });
-
- document.getElementById("totalStudents").textContent=students.length;
- document.getElementById("totalStaff").textContent=staff.length;
- document.getElementById("presentToday").textContent=present;
- document.getElementById("absentToday").textContent=absent;
- document.getElementById("todayText").textContent="Today's date: "+today;
-}
-
-// MONTHLY REPORT
-
-function getReportData(){
- const month=document.getElementById("reportMonth").value;
- const type=document.getElementById("reportType").value;
-
- return data.people.filter(p=>p.type===type).map(p=>{
-  let present=0,absent=0,leave=0;
-
-  Object.entries(data.attendance).forEach(([key,status])=>{
-   const parts=key.split("|");
-   const date=parts[0],personType=parts[1],id=parts[2];
-
-   if(date.startsWith(month)&&personType===type&&id===p.id){
-    if(status==="Present")present++;
-    if(status==="Absent")absent++;
-    if(status==="Leave")leave++;
-   }
-  });
-
-  const total=present+absent+leave;
-  const percentage=present+absent?
-   (present/(present+absent)*100).toFixed(1):"0.0";
-
-  return {name:p.name,code:p.code,present,absent,leave,total,percentage};
- });
-}
-
-function renderReports(){
- const month=document.getElementById("reportMonth").value;
- if(!month)return;
-
- const rows=getReportData();
-
- const totalP=rows.reduce((s,r)=>s+r.present,0);
- const totalA=rows.reduce((s,r)=>s+r.absent,0);
- const totalL=rows.reduce((s,r)=>s+r.leave,0);
-
- document.getElementById("reportSummary").innerHTML=`
- <p class="muted">Month: ${month}</p>
- <p>Present: <strong>${totalP}</strong> |
- Absent: <strong>${totalA}</strong> |
- Leave: <strong>${totalL}</strong></p>
- `;
-
- document.getElementById("reportBody").innerHTML=rows.map(r=>`
- <tr>
- <td>${escapeHTML(r.name)}</td>
- <td>${escapeHTML(r.code)}</td>
- <td>${r.present}</td>
- <td>${r.absent}</td>
- <td>${r.leave}</td>
- <td>${r.percentage}%</td>
- </tr>`).join("");
-}
-
-// CSV EXPORT
-
-function exportCSV(){
- const month=document.getElementById("reportMonth").value;
- if(!month)return alert("Select a month first.");
-
- const rows=getReportData();
- const header=["Name","ID","Present","Absent","Leave","Attendance Percentage"];
-
- const csv=[
-  header,
-  ...rows.map(r=>[r.name,r.code,r.present,r.absent,r.leave,r.percentage+"%"])
- ].map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");
-
- const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="Attendance_"+month+".csv";
- a.click();
- URL.revokeObjectURL(url);
-}
-
-// HTML SAFETY
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- })[c]);
+ renderReports();
 }
 
 // INITIALIZE
+document.getElementById("attDate").value=todayDate();
+document.getElementById("month").value=todayDate().slice(0,7);
 
-loadData();
+window.addEventListener("online",()=>{
+ setConnection();
+ syncData();
+});
+window.addEventListener("offline",setConnection);
 
-document.getElementById("attendanceDate").value=localDate();
-document.getElementById("reportMonth").value=localDate().slice(0,7);
-
-renderDashboard();
-renderPeople();
-renderAttendance();
-renderReports();
+(async()=>{
+ const {data:result}=await db.auth.getSession();
+ if(result.session){
+  user=result.session.user;
+  await startApp();
+ }
+})();
 
 </script>
-
 </body>
 </html>
