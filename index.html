@@ -286,9 +286,19 @@ Smart Attendance Management System
 <br>Offline Version 1.0
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+
 <script>
 
 // DATA STORAGE
+
+const supabaseClient = window.supabase.createClient(
+    window.SUPABASE_URL,
+    window.SUPABASE_PUBLISHABLE_KEY
+);
+
+console.log("Supabase client initialized successfully");
 
 const STORAGE_KEY = "smartAttendanceData";
 
